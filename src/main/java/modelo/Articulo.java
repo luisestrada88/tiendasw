@@ -273,6 +273,84 @@ public class Articulo implements java.io.Serializable {
         return nRet;
     }
     
+    /**
+     * Cuenta los artículos activos que cumplen el filtro (extensión de 2026).
+     */
+    public int contarFiltrados(FiltroArticulos poFiltro) throws Exception {
+        java.util.List<Object> lParam = new java.util.ArrayList<Object>();
+        String sQuery = "select count(*) from articulo" + poFiltro.condicion(lParam);
+        Vector<Object> rst = consultar(sQuery, lParam.toArray());
+        return ((Number) ((Vector) rst.elementAt(0)).elementAt(0)).intValue();
+    }
+
+    /**
+     * Devuelve una página de artículos activos que cumplen el filtro,
+     * ordenados por clave para que la paginación sea estable.
+     */
+    public Articulo[] buscarPagina(FiltroArticulos poFiltro, int pnInicio, int pnTamano) throws Exception {
+        java.util.List<Object> lParam = new java.util.ArrayList<Object>();
+        String sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia," +
+                " requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
+                " from articulo" + poFiltro.condicion(lParam) +
+                " order by clave limit ? offset ?";
+        lParam.add(pnTamano);
+        lParam.add(pnInicio);
+        Vector<Object> rst = consultar(sQuery, lParam.toArray());
+        Articulo[] arrRet = new Articulo[rst.size()];
+        for (int i = 0; i < rst.size(); i++) {
+            arrRet[i] = desdeRenglon((Vector) rst.elementAt(i));
+        }
+        return arrRet;
+    }
+
+    /** Marcas distintas de los artículos activos, para el filtro. */
+    public String[] buscarMarcas() throws Exception {
+        return valoresDistintos("marca");
+    }
+
+    /** Tipos distintos de los artículos activos, para el filtro. */
+    public String[] buscarTipos() throws Exception {
+        return valoresDistintos("tipo");
+    }
+
+    private String[] valoresDistintos(String psColumna) throws Exception {
+        // psColumna solo puede ser "marca" o "tipo", nunca un dato del usuario.
+        Vector<Object> rst = consultar("select distinct " + psColumna + " from articulo"
+                + " where bajalogica = 0 order by " + psColumna);
+        String[] arrRet = new String[rst.size()];
+        for (int i = 0; i < rst.size(); i++) {
+            arrRet[i] = (String) ((Vector) rst.elementAt(i)).elementAt(0);
+        }
+        return arrRet;
+    }
+
+    private Vector<Object> consultar(String psQuery, Object... paParam) throws Exception {
+        AccesoDatos oAcceso = new AccesoDatos();
+        oAcceso.conectar();
+        try {
+            return oAcceso.ejecutarConsulta(psQuery, paParam);
+        } finally {
+            oAcceso.desconectar();
+        }
+    }
+
+    private static Articulo desdeRenglon(Vector vRowTemp) {
+        Articulo oArt = new Articulo();
+        oArt.setClave((String) vRowTemp.elementAt(0));
+        oArt.setNombre((String) vRowTemp.elementAt(1));
+        oArt.setMarca((String) vRowTemp.elementAt(2));
+        oArt.setFechaSalida((Date) vRowTemp.elementAt(3));
+        oArt.setTipo((String) vRowTemp.elementAt(4));
+        oArt.setPrecio(((Float) vRowTemp.elementAt(5)).floatValue());
+        oArt.setExistencia(((Long) vRowTemp.elementAt(6)).intValue());
+        oArt.setRequisitosHW((String) vRowTemp.elementAt(7));
+        oArt.setRequisitosSW((String) vRowTemp.elementAt(8));
+        oArt.setDescripcion((String) vRowTemp.elementAt(9));
+        oArt.setImagen((String) vRowTemp.elementAt(10));
+        oArt.setBajaLogica(((Integer) vRowTemp.elementAt(11)).intValue());
+        return oArt;
+    }
+
     public boolean isDisponible() {
         return (this.fechaSalida.before(new java.util.GregorianCalendar().getTime()) && this.existencia > 0);
     }

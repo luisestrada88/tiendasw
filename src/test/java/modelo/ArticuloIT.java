@@ -103,6 +103,43 @@ class ArticuloIT {
     }
 
     @Test
+    void filtraYPaginaElCatalogo() throws Exception {
+        for (int i = 1; i <= 5; i++) {
+            Articulo o = nuevo("IT0000" + i);
+            o.setNombre("Prueba de paginación " + i);
+            o.setMarca("MarcaIT");
+            o.setTipo("PruebaIT");
+            o.insertar();
+        }
+        nuevo("IT00009").insertar();   // otra marca y tipo, mismo nombre base
+        Articulo oBaja = new Articulo();
+        oBaja.setClave("IT00005");
+        oBaja.eliminar();   // las bajas no aparecen
+
+        FiltroArticulos oFiltro = new FiltroArticulos();
+        oFiltro.setNombre("PAGINACIÓN");
+        oFiltro.setMarca("MarcaIT");
+        Articulo oArt = new Articulo();
+        assertEquals(4, oArt.contarFiltrados(oFiltro));
+
+        Articulo[] aPag1 = oArt.buscarPagina(oFiltro, 0, 3);
+        Articulo[] aPag2 = oArt.buscarPagina(oFiltro, 3, 3);
+        assertArrayEquals(new String[] {"IT00001", "IT00002", "IT00003"},
+                Arrays.stream(aPag1).map(Articulo::getClave).toArray());
+        assertArrayEquals(new String[] {"IT00004"}, Arrays.stream(aPag2).map(Articulo::getClave).toArray());
+
+        oFiltro.limpiar();
+        oFiltro.setTipo("PruebaIT");
+        assertEquals(4, oArt.contarFiltrados(oFiltro));
+        assertTrue(Arrays.asList(oArt.buscarTipos()).contains("PruebaIT"));
+        assertTrue(Arrays.asList(oArt.buscarMarcas()).contains("MarcaIT"));
+
+        oFiltro.limpiar();
+        oFiltro.setNombre("100%");
+        assertEquals(0, oArt.contarFiltrados(oFiltro), "el % escrito no es comodín");
+    }
+
+    @Test
     void loginDeAdministradorYDeCliente() throws Exception {
         Usuario oAdmin = new Usuario();
         oAdmin.setClave("admin");
