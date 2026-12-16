@@ -37,21 +37,19 @@ public class Cliente extends Usuario {
 	else {
             sQuery = "select clave, psswd, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE" +
                     " from cliente natural join usuario" +
-                    " where clave='" + this.clave +
-                    "' and psswd='" + this.psswd +
-                    "' and tipo=1;";
+                    " where clave = ? and psswd = ? and tipo=1";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		rst = oAD.ejecutarConsulta(sQuery);
+		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
 		oAD.desconectar();
                 oAD = null;
             }
             else{
-		rst = oAD.ejecutarConsulta(sQuery);
+		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
             }
             if (rst != null && rst.size() == 1) {
                 Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
@@ -71,34 +69,31 @@ public class Cliente extends Usuario {
     
     public int insertar() throws Exception {
         int nRet = 0;
-        String sQuery = "";
         
         if (this.clave == null || this.clave.equals("") ||
             this.psswd == null || this.psswd.equals("")) {
             throw new Exception("Cliente.insertar: error de programación, faltan datos");
 	} else {
-            nRet = 0;
-            sQuery = "begin;"
-                    + "insert into usuario (clave, psswd, tipo)" +
-                    " values ('" + this.clave + "', '" + this.psswd + "', tipo=1);"
-                    + "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
-                    + " values ('" + this.clave + "', '" + this.nombreUsuario +
-                    "', '" + this.apellidoP + "', '" + this.apellidoM +
-                    "', '" + this.telefonoF + "', '" + this.telefonoC +
-                    "', '" + this.correoE + "', 1);"
-                    + "commit;";
+            /* En 2012 este SQL era inválido (D7): "tipo=1" como valor y ocho valores
+               para siete columnas. Ahora son dos inserciones en una transacción. */
+            String[] aSql = {
+                "insert into usuario (clave, psswd, tipo) values (?, ?, 1)",
+                "insert into cliente(clave, nombreUsuario, apellidoP, apellidoM, telefonoF, telefonoC, correoE)"
+                    + " values (?, ?, ?, ?, ?, ?, ?)"};
+            Object[][] aParam = {
+                {this.clave, this.psswd},
+                {this.clave, this.nombreUsuario, this.apellidoP, this.apellidoM,
+                 this.telefonoF, this.telefonoC, this.correoE}};
 
-            /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
-              supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
-		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
-		oAD.desconectar();
+                oAD.conectar();
+                nRet = oAD.ejecutarComandos(aSql, aParam);
+                oAD.desconectar();
                 oAD = null;
             }
             else{
-		nRet = oAD.ejecutarComando(sQuery);
+                nRet = oAD.ejecutarComandos(aSql, aParam);
             }
 	}
         return nRet;

@@ -54,7 +54,7 @@ public class Articulo implements java.io.Serializable {
     
         sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia," +
                 " requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
-                " from  articulo where bajalogica=0;";
+                " from  articulo where bajalogica=0";
         
         if (oAD == null) {
             oAD = new AccesoDatos();
@@ -110,17 +110,17 @@ public class Articulo implements java.io.Serializable {
 	else {
             sQuery = "select clave, nombre, marca, fechaSalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajalogica" +
                     " from  articulo" +
-                    " where clave='" + this.clave + "' and bajalogica = 0;";
+                    " where clave = ? and bajalogica = 0";
             
             if (oAD == null) {
                 oAD = new AccesoDatos();
                 oAD.conectar();
-                rst = oAD.ejecutarConsulta(sQuery);
+                rst = oAD.ejecutarConsulta(sQuery, this.clave);
                 oAD.desconectar();
                 oAD = null;
             } else {
                 oAD.conectar();
-                rst = oAD.ejecutarConsulta(sQuery);
+                rst = oAD.ejecutarConsulta(sQuery, this.clave);
                 oAD.desconectar();
                 oAD = null;
             }
@@ -166,26 +166,23 @@ public class Articulo implements java.io.Serializable {
             throw new Exception("Articulo.insertar: error de programación, faltan datos");
 	} else {
             sQuery = "insert into articulo(clave, nombre, marca, fechasalida, tipo, precio, existencia, requisitosHW, requisitosSW, descripcion, imagen, bajaLogica)"
-                    + " values (" +
-                    "'" + this.clave + "', '" + this.nombre +
-                    "', '" + this.marca + "', '" + fmt.format(this.fechaSalida) +
-                    "', '" + this.tipo + "', " + this.precio +
-                    ", " + this.existencia + ", '" + this.requisitosHW +
-                    "', '" + this.requisitosSW + "', '" + this.descripcion +
-                    "', '" + this.imagen + "', " + 0 + ");";
+                    + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
+            Object[] aParam = {this.clave, this.nombre, this.marca,
+                    java.sql.Date.valueOf(fmt.format(this.fechaSalida)), this.tipo, this.precio,
+                    this.existencia, this.requisitosHW, this.requisitosSW, this.descripcion, this.imagen};
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, aParam);
 		oAD.desconectar();
                 oAD = null;
             } else {
 		oAD = new AccesoDatos();
 		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, aParam);
 		oAD.desconectar();
                 oAD = null;
             }
@@ -220,25 +217,25 @@ public class Articulo implements java.io.Serializable {
             System.out.println("D: " + this.fechaSalida);
             
             sQuery = "update articulo" +
-                    " set nombre = '" + this.nombre + "', marca = '" + this.marca +
-                    "', fechasalida = '" + fmt.format(this.fechaSalida) + "', tipo = '" + this.tipo +
-                    "', precio = '" + this.precio + "', existencia = '" + this.existencia +
-                    "', requisitosHW = '" + this.requisitosHW + "', requisitosSW = '" + this.requisitosSW +
-                    "', descripcion = '" + this.descripcion + "', imagen = '" + this.imagen +
-                    "', bajaLogica = " + this.bajaLogica + " where clave='"+this.clave + "';";
+                    " set nombre = ?, marca = ?, fechasalida = ?, tipo = ?, precio = ?, existencia = ?," +
+                    " requisitosHW = ?, requisitosSW = ?, descripcion = ?, imagen = ?, bajaLogica = ?" +
+                    " where clave = ?";
+            Object[] aParam = {this.nombre, this.marca, java.sql.Date.valueOf(fmt.format(this.fechaSalida)),
+                    this.tipo, this.precio, this.existencia, this.requisitosHW, this.requisitosSW,
+                    this.descripcion, this.imagen, this.bajaLogica, this.clave};
             
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, aParam);
 		oAD.desconectar();
                 oAD = null;
             }
             else{
                 oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, aParam);
                 oAD.desconectar();
             }
 	}
@@ -259,20 +256,20 @@ public class Articulo implements java.io.Serializable {
 	}
 	else {
             sQuery = "update articulo " +
-                    "set bajaLogica = 1 where clave='"+this.clave + "';";
+                    "set bajaLogica = 1 where clave = ?";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, this.clave);
 		oAD.desconectar();
                 oAD = null;
             }
             else {
                 oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, this.clave);
                 oAD.desconectar();
                 oAD = null;
             }

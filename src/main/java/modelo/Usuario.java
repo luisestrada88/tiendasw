@@ -25,21 +25,19 @@ public class Usuario implements java.io.Serializable {
 	else {
             sQuery = "select clave, psswd" +
                     " from  usuario" +
-                    " where clave = '" + this.clave +
-                    "' and psswd = '" + psswd +
-                    "' and tipo=0";
+                    " where clave = ? and psswd = ? and tipo=0";
             
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		rst = oAD.ejecutarConsulta(sQuery);
+		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
 		oAD.desconectar();
                 oAD = null;
             }
             else{
-		rst = oAD.ejecutarConsulta(sQuery);
+		rst = oAD.ejecutarConsulta(sQuery, this.clave, this.psswd);
             }
             if (rst != null && rst.size() == 1) {
                 Vector<Object> vRowTemp = (Vector)rst.elementAt(0);
@@ -60,20 +58,19 @@ public class Usuario implements java.io.Serializable {
             throw new Exception("Usuario.insertar: error de programación, faltan datos");
 	}
 	else {
-            sQuery = "insert into usuario (clave, psswd, tipo)" +
-                    " values ('" + this.clave + "', '" + this.psswd + "', 0);";
+            sQuery = "insert into usuario (clave, psswd, tipo) values (?, ?, 0)";
 
             /*Si oAD es nulo, tiene que crearlo y conectarlo, de otro modo
               supone que ya viene conectado*/
             if (oAD == null){
                 oAD = new AccesoDatos();
 		oAD.conectar();
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, this.clave, this.psswd);
 		oAD.desconectar();
                 oAD = null;
             }
             else{
-		nRet = oAD.ejecutarComando(sQuery);
+		nRet = oAD.ejecutarComando(sQuery, this.clave, this.psswd);
             }
 	}
         return nRet;

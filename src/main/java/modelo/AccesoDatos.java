@@ -94,6 +94,32 @@ public final class AccesoDatos {
         return ret;
     }
 
+    /**
+     * Ejecuta varias modificaciones en una sola transacción, como hacía la
+     * versión de 2012 que recibía un Vector de sentencias.
+     * paParametros[i] son los parámetros de pasSentencias[i].
+     */
+    public synchronized int ejecutarComandos(String[] pasSentencias, Object[][] paParametros)
+            throws Exception {
+        int ret = 0;
+        boolean bAutoCommit = oConexion.getAutoCommit();
+        try {
+            oConexion.setAutoCommit(false);
+            for (int i = 0; i < pasSentencias.length; i++) {
+                try (PreparedStatement stmt = preparar(pasSentencias[i], paParametros[i])) {
+                    ret += stmt.executeUpdate();
+                }
+            }
+            oConexion.commit();
+        } catch (SQLException e) {
+            oConexion.rollback();
+            throw e;
+        } finally {
+            oConexion.setAutoCommit(bAutoCommit);
+        }
+        return ret;
+    }
+
     private PreparedStatement preparar(String psSql, Object... paParametros) throws SQLException {
         PreparedStatement stmt = oConexion.prepareStatement(psSql);
         for (int i = 0; i < paParametros.length; i++) {
