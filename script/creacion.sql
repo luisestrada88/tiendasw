@@ -1,7 +1,7 @@
-/* BD: tiendasw
+/* BD: tiendasw (PostgreSQL 14 o posterior)
    usr bd: usrtiendasw
-   pwd bd: usrtiendasw
-CREATE DATABASE tiendasw ENCODING = 'LATIN1';
+   Desde 2026 la base se crea en UTF-8 (antes LATIN1):
+   CREATE DATABASE tiendasw ENCODING 'UTF8' TEMPLATE template0;
 */
 
 CREATE TABLE articulo (
@@ -59,8 +59,13 @@ ALTER TABLE cliente ADD CONSTRAINT FKcliente229643 FOREIGN KEY (clave) REFERENCE
 ALTER TABLE direccion ADD CONSTRAINT FKdireccion370582 FOREIGN KEY (ventaarticuloclave) REFERENCES venta (articuloclave);
 
 
-/*Usuario y Permisos*/
-CREATE USER usrtiendasw WITH PASSWORD 'usrtiendasw';
+/*Usuario y Permisos. La contraseña es solo para desarrollo; cámbiala en producción.*/
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'usrtiendasw') THEN
+        CREATE USER usrtiendasw WITH PASSWORD 'usrtiendasw';
+    END IF;
+END $$;
 
 GRANT select, insert, delete, update ON articulo TO usrtiendasw;
 GRANT select, insert, delete, update ON cliente TO usrtiendasw;
