@@ -10,6 +10,16 @@ res = []
 def fila(p, clave):
     return p.locator('table.tablaCreada > tbody > tr').filter(has=p.locator('span.txtClave', has_text=clave))
 
+async def boton_en_fila(p, clave, boton):
+    """Busca el artículo; en la versión 2026 puede estar en otra página del catálogo."""
+    while await fila(p, clave).count() == 0:
+        sig = p.locator('a:has-text("Siguiente")')
+        if await sig.count() == 0:
+            raise RuntimeError(f'no se encontró {clave}')
+        await sig.click()
+        await p.wait_for_load_state('networkidle')
+    await fila(p, clave).locator(f'input[value="{boton}"]').click()
+
 async def paso(p, nombre, nota=''):
     await p.wait_for_load_state('networkidle')
     await p.screenshot(path=str(OUT / f'{nombre}.png'), full_page=True)
@@ -35,7 +45,7 @@ async def main():
         await login(p, 'admin', '999999'); await paso(p, '05-login-incorrecto')
         await login(p, 'admin', '123456'); await paso(p, '06-login-admin')
         await p.click('text=Consultar catálogo'); await paso(p, '07-catalogo-admin')
-        await fila(p, 'SW00004').locator('input[value="Modificar"]').click(); await paso(p, '08-modificar-form')
+        await boton_en_fila(p, 'SW00004', 'Modificar'); await paso(p, '08-modificar-form')
         await p.fill('[id$="txtExistencia"]', '25'); await p.fill('[id$="txtPrecio"]', '1999.5')
         await p.click('input[type=submit][value="Modificar"]'); await paso(p, '09-modificar-guardado')
         await p.click('input[type=submit][value="Agregar"]'); await paso(p, '10-alta-form')
@@ -44,7 +54,7 @@ async def main():
                  'txtRequisitosSW': 'Windows, macOS o Linux', 'txtDescripcion': 'Editor de código fuente.'}
         for k, v in datos.items(): await p.fill(f'[id$="{k}"]', v)
         await p.click('input[type=submit][value="Agregar"]'); await paso(p, '11-alta-guardada')
-        await fila(p, 'SW00099').locator('input[value="Eliminar"]').click(); await paso(p, '12-baja-form')
+        await boton_en_fila(p, 'SW00099', 'Eliminar'); await paso(p, '12-baja-form')
         await p.click('input[type=submit][value="Eliminar"]'); await paso(p, '13-baja-guardada')
         await p.click('a:has-text("Logout")'); await paso(p, '14-logout')
         await p.click('text=Consultar catálogo'); await paso(p, '15-catalogo-tras-logout')
