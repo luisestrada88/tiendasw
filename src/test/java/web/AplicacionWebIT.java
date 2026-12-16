@@ -76,6 +76,19 @@ class AplicacionWebIT {
             }
             mDatos.put(sNombre, sValor == null ? "" : sValor);
         }
+        Matcher mSel = Pattern.compile("<select([^>]*)>(.*?)</select>", Pattern.DOTALL).matcher(sForm);
+        while (mSel.find()) {
+            String sNombre = atributo(mSel.group(1), "name");
+            Matcher mOpc = Pattern.compile("<option([^>]*)>").matcher(mSel.group(2));
+            String sValor = null;
+            while (mOpc.find()) {
+                if (sValor == null || mOpc.group(1).contains("selected")) sValor = atributo(mOpc.group(1), "value");
+            }
+            for (Map.Entry<String, String> e : mValores.entrySet()) {
+                if (sNombre.endsWith(":" + e.getKey())) sValor = e.getValue();
+            }
+            mDatos.put(sNombre, sValor == null ? "" : sValor);
+        }
         StringBuilder sb = new StringBuilder();
         for (Map.Entry<String, String> e : mDatos.entrySet()) {
             if (sb.length() > 0) sb.append('&');
@@ -132,6 +145,34 @@ class AplicacionWebIT {
         String sHtml = get("/faces/consultarCatalogo.xhtml").body();
         assertTrue(sHtml.contains("value=\"Modificar\""));
         assertTrue(sHtml.contains("value=\"Agregar\""));
+    }
+
+    private static int contarArticulos(String sHtml) {
+        Matcher m = Pattern.compile("class=\"txtClave\"").matcher(sHtml);
+        int n = 0;
+        while (m.find()) n++;
+        return n;
+    }
+
+    @Test
+    void elCatalogoSePaginaDeTresEnTres() throws Exception {
+        String sHtml = get("/faces/consultarCatalogo.xhtml").body();
+        assertEquals(3, contarArticulos(sHtml));
+        assertTrue(sHtml.contains("P&aacute;gina 1 de") || sHtml.contains("Página 1 de"));
+        assertTrue(sHtml.contains("Siguiente"));
+    }
+
+    @Test
+    void elFiltroPorMarcaYNombreReduceLaLista() throws Exception {
+        String sHtml = get("/faces/consultarCatalogo.xhtml").body();
+        String sRes = enviar(sHtml, "txtBuscaNombre", Map.of("txtBuscaNombre", "office", "selMarca", "Microsoft"), "Buscar").body();
+        assertEquals(1, contarArticulos(sRes));
+        assertTrue(sRes.contains("Office 2010"));
+        assertTrue(sRes.contains("de 1 art"));
+
+        String sNada = enviar(sRes, "txtBuscaNombre", Map.of("txtBuscaNombre", "zzz"), "Buscar").body();
+        assertEquals(0, contarArticulos(sNada));
+        assertTrue(sNada.contains("No hay art"));
     }
 
     @Test

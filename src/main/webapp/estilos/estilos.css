@@ -946,3 +946,18 @@ noscript div { background: #ccc; border: 1px solid #900; margin: 20px 0; padding
 }
 /* Mensajes de validación y de error (2026) */
 .mensajes { color: #b00020; font-weight: bold; list-style: none; padding: 0; margin: 0 0 10px; }
+
+/* Filtro y paginación del catálogo (extensión 2026) */
+.filtroCatalogo { width: 622px; margin: 0 0 12px; }
+.filtroCatalogo table { width: 100%; }
+.filtroCampo { padding: 2px 8px 2px 0; vertical-align: top; }
+.filtroCatalogo label { color: #006CAD; font-size: 12px; font-weight: bold; }
+.filtroCatalogo input.fondo2, .filtroCatalogo select.fondoS { width: 130px; color: #333; }
+.filtroBotones { margin: 8px 0 0; }
+.filtroBotones input { margin-right: 6px; }
+.filtroResumen { color: #555; font-size: 12px; margin: 4px 0 10px; }
+.paginacion { width: 650px; text-align: center; margin: 14px 0 0; font-size: 13px; }
+.paginacion a, .paginacion span { margin: 0 8px; }
+.paginacion a { color: #006CAD; font-weight: bold; }
+.paginacion span.paginaActual { color: #333; }
+.paginacion span:not(.paginaActual) { color: #999; }

@@ -14,6 +14,40 @@
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><br/><br/></p>
                 <div style="height:8px"></div>
+                <!-- Extensión 2026: filtro del catálogo -->
+                <h:form id="filtro" styleClass="filtroCatalogo">
+                    <h:panelGrid columns="4" columnClasses="filtroCampo,filtroCampo,filtroCampo,filtroCampo">
+                        <h:outputLabel value="Nombre" for="txtBuscaNombre"/>
+                        <h:outputLabel value="Marca" for="selMarca"/>
+                        <h:outputLabel value="Tipo" for="selTipo"/>
+                        <h:outputLabel value="Por p&aacute;gina" for="selTamano"/>
+                        <h:inputText class="fondo2" id="txtBuscaNombre" value="#{oConsArticulos.filtro.nombre}">
+                            <f:validateLength maximum="50"/>
+                        </h:inputText>
+                        <h:selectOneMenu styleClass="fondoS" id="selMarca" value="#{oConsArticulos.filtro.marca}">
+                            <f:selectItem itemValue="" itemLabel="Todas"/>
+                            <f:selectItems value="#{oConsArticulos.marcas}"/>
+                        </h:selectOneMenu>
+                        <h:selectOneMenu styleClass="fondoS" id="selTipo" value="#{oConsArticulos.filtro.tipo}">
+                            <f:selectItem itemValue="" itemLabel="Todos"/>
+                            <f:selectItems value="#{oConsArticulos.tipos}"/>
+                        </h:selectOneMenu>
+                        <h:selectOneMenu styleClass="fondoS" id="selTamano" value="#{oConsArticulos.paginacion.tamano}">
+                            <f:selectItems value="#{oConsArticulos.tamanos}"/>
+                        </h:selectOneMenu>
+                    </h:panelGrid>
+                    <div class="filtroBotones">
+                        <h:commandButton class="submit2" id="btnBuscar" value="Buscar" action="#{oConsArticulos.buscar}"/>
+                        <h:commandButton class="submit2" id="btnLimpiar" value="Limpiar" action="#{oConsArticulos.limpiar}"
+                                         rendered="#{!oConsArticulos.filtro.vacio}"/>
+                    </div>
+                    <h:messages styleClass="mensajes" showDetail="false"/>
+                </h:form>
+                <p class="filtroResumen">
+                    <h:outputText value="No hay art&iacute;culos que coincidan con la b&uacute;squeda." rendered="#{oConsArticulos.paginacion.total == 0}"/>
+                    <h:outputText value="Mostrando #{oConsArticulos.paginacion.desde}&ndash;#{oConsArticulos.paginacion.hasta} de #{oConsArticulos.paginacion.total} art&iacute;culos"
+                                  rendered="#{oConsArticulos.paginacion.total gt 0}"/>
+                </p>
                 <h:form id="articulos">
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
@@ -99,6 +133,14 @@
                             <f:setPropertyActionListener target="#{oEdicion.ope}" value="insertar" rendered="#{oIdentificado.administrador}"/>
                         </h:commandButton>
                     </tr>
+                </h:form>
+                <!-- Extensión 2026: paginación del catálogo -->
+                <h:form id="paginas" styleClass="paginacion" rendered="#{oConsArticulos.paginacion.totalPaginas gt 1}">
+                    <h:commandLink id="lnkPrimera" value="&laquo; Primera" action="#{oConsArticulos.primera}" disabled="#{!oConsArticulos.paginacion.hayAnterior}"/>
+                    <h:commandLink id="lnkAnterior" value="&lsaquo; Anterior" action="#{oConsArticulos.anterior}" disabled="#{!oConsArticulos.paginacion.hayAnterior}"/>
+                    <h:outputText styleClass="paginaActual" value="P&aacute;gina #{oConsArticulos.paginacion.pagina} de #{oConsArticulos.paginacion.totalPaginas}"/>
+                    <h:commandLink id="lnkSiguiente" value="Siguiente &rsaquo;" action="#{oConsArticulos.siguiente}" disabled="#{!oConsArticulos.paginacion.haySiguiente}"/>
+                    <h:commandLink id="lnkUltima" value="&Uacute;ltima &raquo;" action="#{oConsArticulos.ultima}" disabled="#{!oConsArticulos.paginacion.haySiguiente}"/>
                 </h:form>
                 <div style="height:10px"></div>
                 <div style="height:15px; width: 100%"></div>
