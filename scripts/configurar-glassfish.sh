@@ -24,6 +24,9 @@ mvn -q -f "$RAIZ/pom.xml" dependency:copy -Dartifact=org.postgresql:postgresql:4
 "$ASADMIN" create-jdbc-connection-pool \
   --datasourceclassname org.postgresql.ds.PGSimpleDataSource \
   --restype javax.sql.DataSource \
+  --isconnectvalidatereq=true --validationmethod=custom-validation \
+  --validationclassname=org.glassfish.api.jdbc.validation.PostgresConnectionValidation \
+  --failconnection=true \
   --property "serverName=$DB_HOST:portNumber=$DB_PORT:databaseName=$DB_NAME:user=$DB_USER:password=$DB_PASSWORD" \
   tiendaswPool || true
 "$ASADMIN" create-jdbc-resource --connectionpoolid tiendaswPool jdbc/tiendasw || true
