@@ -15,12 +15,11 @@
   </properties>
 
   <dependencies>
-    <!-- Etapa intermedia: mismas APIs de 2012 (Java EE 6, javax.*) para comprobar
-         que el código compila con release 17 antes de cambiar de plataforma. -->
+    <!-- Jakarta EE 11 Web Profile: lo aporta GlassFish 8, no se empaqueta en el WAR. -->
     <dependency>
-      <groupId>javax</groupId>
-      <artifactId>javaee-web-api</artifactId>
-      <version>6.0</version>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-web-api</artifactId>
+      <version>11.0.0</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
