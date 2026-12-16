@@ -31,6 +31,13 @@
       <version>${postgresql.version}</version>
       <scope>provided</scope>
     </dependency>
+    <!-- Pruebas -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.12.2</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -48,6 +55,49 @@
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
       </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.3</version>
+      </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Pruebas de integración: mvn verify -Pintegracion
+         Requieren PostgreSQL con los scripts cargados y, para las pruebas web,
+         la aplicación desplegada. Ver README. -->
+    <profile>
+      <id>integracion</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-failsafe-plugin</artifactId>
+            <version>3.5.3</version>
+            <configuration>
+              <systemPropertyVariables>
+                <db.url>${db.url}</db.url>
+                <db.usuario>${db.usuario}</db.usuario>
+                <db.contrasena>${db.contrasena}</db.contrasena>
+                <app.url>${app.url}</app.url>
+              </systemPropertyVariables>
+            </configuration>
+            <executions>
+              <execution>
+                <goals>
+                  <goal>integration-test</goal>
+                  <goal>verify</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+      <properties>
+        <db.url>jdbc:postgresql://localhost:5432/tiendasw</db.url>
+        <db.usuario>usrtiendasw</db.usuario>
+        <db.contrasena>usrtiendasw</db.contrasena>
+        <app.url>http://localhost:8080/proyectoUII</app.url>
+      </properties>
+    </profile>
+  </profiles>
 </project>
