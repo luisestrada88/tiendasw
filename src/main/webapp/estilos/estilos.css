@@ -944,3 +944,5 @@ noscript div { background: #ccc; border: 1px solid #900; margin: 20px 0; padding
     padding-top: 0px;
     font-weight:100;
 }
+/* Mensajes de validación y de error (2026) */
+.mensajes { color: #b00020; font-weight: bold; list-style: none; padding: 0; margin: 0 0 10px; }

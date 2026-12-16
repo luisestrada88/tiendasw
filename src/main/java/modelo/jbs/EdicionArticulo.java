@@ -2,6 +2,8 @@ package modelo.jbs;
 import modelo.Articulo;
 import java.io.Serializable;
 import jakarta.enterprise.context.SessionScoped;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 
 @Named("oEdicion")
@@ -23,23 +25,35 @@ public class EdicionArticulo implements Serializable {
                 nAfec = this.oArticulo.eliminar();
             else
                 nAfec = this.oArticulo.modificar();
-            if (nAfec <1)
-                sRet = "failure";
+            if (nAfec <1) {
+                /* D5: "failure" no tenía página; se queda en la misma con un aviso. */
+                sRet = null;
+                avisar("No se encontró el artículo; no se guardó ningún cambio.");
+            }
             sOpe = "";
             claveArticulo = "";
             oArticulo = new Articulo();
         } catch(Exception e) {
-            sRet = "error";
+            sRet = null;
+            avisar("No se pudo guardar el artículo. Revisa que todos los datos estén completos.");
             e.printStackTrace();
         }
         return sRet;
+    }
+
+    private void avisar(String sTexto) {
+        FacesContext.getCurrentInstance().addMessage(null,
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, sTexto, sTexto));
     }
     
     public void setArticulo(Articulo oArticulo) {
         this.oArticulo = oArticulo;
     }
     public Articulo getArticulo() {
-        if(oArticulo.getClave() == null || oArticulo.getClave().equals("")) {
+        /* Solo se busca cuando hay una clave; en un alta no la hay y antes
+           se registraba una excepción en cada página. */
+        if((oArticulo.getClave() == null || oArticulo.getClave().equals(""))
+                && claveArticulo != null && !claveArticulo.equals("")) {
             try {
                 oArticulo.setClave(claveArticulo);
                 oArticulo.buscar();

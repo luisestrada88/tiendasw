@@ -153,7 +153,7 @@ public class Articulo implements java.io.Serializable {
             this.imagen = this.clave;
 
         if (this.clave == null || this.clave.equals("") ||
-                this.nombre == null || this.clave.equals("") ||
+                this.nombre == null || this.nombre.equals("") ||
                 this.marca == null || this.marca.equals("") ||
                 this.fechaSalida == null || this.fechaSalida.equals("") ||
                 this.tipo == null || this.tipo.equals("") ||
@@ -201,20 +201,16 @@ public class Articulo implements java.io.Serializable {
                 this.fechaSalida == null ||
                 this.tipo == null || this.tipo.equals("") ||
                 this.precio == 0 ||
-                this.existencia == 0 ||
+                this.existencia < 0 ||
                 this.requisitosHW == null || this.requisitosHW.equals("") ||
                 this.requisitosSW == null || this.requisitosSW.equals("") ||
                 this.descripcion == null || this.descripcion.equals("") ||
                 this.imagen == null || this.imagen.equals("") ||
-                (this.bajaLogica < 0 && this.bajaLogica > 1)) {
-            throw new Exception("Articulo.insertar: error de programación, faltan datos");
+                (this.bajaLogica < 0 || this.bajaLogica > 1)) {
+            throw new Exception("Articulo.modificar: error de programación, faltan datos");
         } else {
-            System.out.println("A: " + this.fechaSalida);
-            java.util.GregorianCalendar gc = new java.util.GregorianCalendar();
-            gc.setTime((java.util.Date)this.fechaSalida);
-            gc.set(java.util.Calendar.DAY_OF_MONTH, gc.get(java.util.Calendar.DAY_OF_MONTH)+1);
-            this.fechaSalida = gc.getTime();
-            System.out.println("D: " + this.fechaSalida);
+            /* D3: aquí se sumaba un día para compensar que el convertidor leía la
+               fecha en UTC. Ahora el convertidor usa la zona del servidor (web.xml). */
             
             sQuery = "update articulo" +
                     " set nombre = ?, marca = ?, fechasalida = ?, tipo = ?, precio = ?, existencia = ?," +

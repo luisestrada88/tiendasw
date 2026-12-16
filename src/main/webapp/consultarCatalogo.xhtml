@@ -43,7 +43,7 @@
                                 </h:panelGroup>
                                 <h:panelGroup width="108.3px">
                                     <h:outputText class="txtFecha" value="#{oArt.fechaSalida}">
-                                        <f:convertDateTime type="date" dateStyle="medium" pattern="yyy-MM-dd"/>
+                                        <f:convertDateTime type="date" dateStyle="medium" pattern="yyyy-MM-dd"/>
                                     </h:outputText>
                                     <c:if test="#{!oArt.publicado}">
                                         <br/><p><h:outputText style="color:red" class="txtFecha" value="* El producto a&uacute;n no sale a la venta" rendered="#{!oArt.publicado}"/></p>
