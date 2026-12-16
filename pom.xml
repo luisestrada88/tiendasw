@@ -12,6 +12,7 @@
     <maven.compiler.release>17</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <failOnMissingWebXml>false</failOnMissingWebXml>
+    <postgresql.version>42.7.15</postgresql.version>
   </properties>
 
   <dependencies>
@@ -22,10 +23,13 @@
       <version>11.0.0</version>
       <scope>provided</scope>
     </dependency>
+    <!-- El controlador se instala en GlassFish (asadmin add-library) porque lo usa
+         el pool de conexiones; por eso no se empaqueta en el WAR. -->
     <dependency>
-      <groupId>postgresql</groupId>
+      <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
-      <version>9.1-901.jdbc4</version>
+      <version>${postgresql.version}</version>
+      <scope>provided</scope>
     </dependency>
   </dependencies>
 

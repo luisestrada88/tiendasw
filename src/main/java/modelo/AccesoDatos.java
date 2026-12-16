@@ -1,223 +1,168 @@
 package modelo;
 
+import java.sql.Connection;
 import java.sql.Date;
-import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.sql.Types;
 import java.util.Vector;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
+import javax.sql.DataSource;
 
 /**
  * Clase que realiza el acceso a la base de datos.
- * Driver, sUrl, sUsr, sPwd están fijos, pero deben leerse de un archivo encriptado
- * Autor: Beatriz A. Olivares Zepahua
- * Fecha: Enero 2004
+ * Autor original: Beatriz A. Olivares Zepahua (enero de 2004).
+ *
+ * Desde la migración a Jakarta EE las conexiones salen del pool del servidor
+ * (recurso JDBC jdbc/tiendasw) en lugar de DriverManager con credenciales
+ * escritas en el código. Se conserva la interfaz pública de 2012: conectar,
+ * ejecutarConsulta, ejecutarComando y desconectar.
  */
 public final class AccesoDatos {
 
-    private static String sUrl = null;  // sUrl de conexión
-    private static String sUsr = null; // Usuario
-    private static String sPwd = null;  // Contraseña
-    private java.sql.Connection oConexion;  // La conexión
-    
-   public AccesoDatos() throws Exception {
-        sUrl = "jdbc:postgresql://localhost/tiendasw";
-        sUsr = "usrtiendasw";
-        sPwd = "usrtiendasw";
+    /** Nombre JNDI del recurso JDBC que se crea en GlassFish. */
+    public static final String RECURSO_JNDI = "jdbc/tiendasw";
+
+    private static DataSource oOrigenDatos;  // Fijado por las pruebas; si es nulo se busca en JNDI
+    private Connection oConexion;            // La conexión
+
+    public AccesoDatos() {
+    }
+
+    /** Permite a las pruebas usar una base sin servidor de aplicaciones. */
+    static synchronized void setOrigenDatos(DataSource poOrigen) {
+        oOrigenDatos = poOrigen;
+    }
+
+    private static synchronized DataSource origenDatos() throws NamingException {
+        if (oOrigenDatos == null) {
+            oOrigenDatos = (DataSource) new InitialContext().lookup(RECURSO_JNDI);
+        }
+        return oOrigenDatos;
     }
 
     /**
-     * Realiza la conexión a la base de datos.
+     * Obtiene una conexión del pool.
      */
     public void conectar() throws Exception {
-		
-        try 
-		{
-            Class.forName ("org.postgresql.Driver").newInstance();
-            oConexion = DriverManager.getConnection(sUrl, sUsr, sPwd);
-        } catch(SQLException e) {
-            throw e;
-        }
+        oConexion = origenDatos().getConnection();
     }
 
     /**
-     * Realiza la desconexión a la base de datos.
+     * Devuelve la conexión al pool.
      */
     public void desconectar() throws Exception {
-		
-        oConexion.close();
+        if (oConexion != null) {
+            oConexion.close();
+            oConexion = null;
+        }
     }
 
     /**
-     * Código que se ejecuta cuando este objeto es colectado.
-     */
-    @Override
-    public void finalize() throws Exception{
-        oConexion.close();
-        oConexion = null;
-    }
-        
-    /**
      * Realiza una consulta a la base de datos y retorna un vector de resultados.
+     * Los valores se pasan como parámetros (?) y nunca se concatenan al SQL.
      */
-    public synchronized Vector ejecutarConsulta(String psQuery) throws Exception {
-        
-        Statement stmt = null;
-        ResultSet rset = null;
-        Vector vrset = null;
-        ResultSetMetaData rsmd = null;
-        int nNumCols = 0;
-        try {
-            stmt = oConexion.createStatement();
-            rset = stmt.executeQuery (psQuery);
-            rsmd = rset.getMetaData();
-            nNumCols = rsmd.getColumnCount();
-            vrset = convierteAVector(rset, rsmd, nNumCols);
-        } finally {
-        	if(rset != null){
-	            rset.close();
-	            stmt.close(); 
-	         }
-            rset = null;
-            stmt = null;
+    public synchronized Vector ejecutarConsulta(String psQuery, Object... paParametros) throws Exception {
+        try (PreparedStatement stmt = preparar(psQuery, paParametros);
+             ResultSet rset = stmt.executeQuery()) {
+            ResultSetMetaData rsmd = rset.getMetaData();
+            return convierteAVector(rset, rsmd, rsmd.getColumnCount());
         }
-        return vrset;
     }
-         
+
     /**
      * Realiza una petición de modificación de datos, retornando
      * un int con el número de registros afectados.
      */
-    public synchronized int ejecutarComando(String psStatement) 
+    public synchronized int ejecutarComando(String psStatement, Object... paParametros)
             throws Exception {
- 		
         int ret = 0;
-        Vector vTransaction = new Vector();
-        
-        vTransaction.addElement(psStatement);
-        ret = ejecutarComando(vTransaction);
- 
-        return ret;     
-    }
-        
-    /**
-     * Realiza una serie de peticiones de modificación de datos, retornando
-     * un int con el número de registros afectados.
-     * Estas peticiones son ejecutadas todas en una transacción.
-     */
-    public synchronized int ejecutarComando(Vector pvStatement) 
-            throws Exception {
-
-        int ret = 0, i=0;
-        Statement stmt = null;
-        String temp = "";
-        
-        try {
-            oConexion.setAutoCommit(false); 
-            stmt = oConexion.createStatement();
-            for (i=0; i < pvStatement.size(); i++) {
-                temp = (String)pvStatement.elementAt(i);
-                ret += stmt.executeUpdate(temp);
-            }
+        boolean bAutoCommit = oConexion.getAutoCommit();
+        try (PreparedStatement stmt = preparar(psStatement, paParametros)) {
+            oConexion.setAutoCommit(false);
+            ret = stmt.executeUpdate();
             oConexion.commit();
-        } catch(SQLException e) {
+        } catch (SQLException e) {
             oConexion.rollback();
             throw e;
         } finally {
-            stmt.close();
-            stmt = null;
+            oConexion.setAutoCommit(bAutoCommit);
         }
- 
         return ret;
     }
-        
+
+    private PreparedStatement preparar(String psSql, Object... paParametros) throws SQLException {
+        PreparedStatement stmt = oConexion.prepareStatement(psSql);
+        for (int i = 0; i < paParametros.length; i++) {
+            stmt.setObject(i + 1, paParametros[i]);
+        }
+        return stmt;
+    }
+
     /**
      * Recorre un result set y entrega el vector resultante.
      */
-    private synchronized Vector convierteAVector( ResultSet rset, 
-                                              ResultSetMetaData rsmd,
-                                              int nNumCols ) 
+    private Vector convierteAVector(ResultSet rset, ResultSetMetaData rsmd, int nNumCols)
             throws Exception {
         Vector vrset = new Vector();
         Vector vrsettmp = null;
-        int i=0;
-        
+
         while (rset.next()) {
             vrsettmp = new Vector();
-            for (i = 1; i <= nNumCols; i++) {   
-
+            for (int i = 1; i <= nNumCols; i++) {
                 switch (rsmd.getColumnType(i)) {
                 case Types.REAL:
-                    vrsettmp.addElement(new Float(rset.getFloat(i)));
+                    vrsettmp.addElement(Float.valueOf(rset.getFloat(i)));
                     break;
                 case Types.CHAR:
                 case Types.VARCHAR:
-                    String varchar = "" + doubleQuote(rset.getString(i));
-                    vrsettmp.addElement(varchar);
+                    vrsettmp.addElement(doubleQuote(rset.getString(i)));
                     break;
                 case Types.INTEGER:
-                    vrsettmp.addElement(new Long(rset.getLong(i)));
+                    vrsettmp.addElement(Long.valueOf(rset.getLong(i)));
                     break;
                 case Types.SMALLINT:
-                    vrsettmp.addElement(new Integer(rset.getInt(i)));             
+                    vrsettmp.addElement(Integer.valueOf(rset.getInt(i)));
                     break;
                 case Types.BIGINT:
                 case Types.NUMERIC:
                 case Types.DECIMAL:
                 case Types.DOUBLE:
-                    vrsettmp.addElement(new Double(rset.getDouble(i)));
+                    vrsettmp.addElement(Double.valueOf(rset.getDouble(i)));
                     break;
                 case Types.DATE:
                 case Types.TIME:
                 case Types.TIMESTAMP:
-                    vrsettmp.addElement((rset.getTimestamp(i)==null?null:new Date(rset.getTimestamp(i).getTime())));
+                    vrsettmp.addElement(rset.getTimestamp(i) == null ? null : new Date(rset.getTimestamp(i).getTime()));
                     break;
-               default:
-                    String str = "" + rset.getString(i);
-                    vrsettmp.addElement(str);
-                } //switch  
-            }  //for
+                default:
+                    vrsettmp.addElement("" + rset.getString(i));
+                }
+            }
             vrset.addElement(vrsettmp);
-        } //while
+        }
         return vrset;
     }
-        
+
     /**
-     * Imprime en forma adecuada este objeto.
-     * @return String los datos del objeto.
+     * Imprime en forma adecuada este objeto, sin credenciales.
      */
     @Override
     public String toString() {
-        StringBuffer s = new StringBuffer();
-        s.append("Class = DataAccess \n");
-        s.append("    static sUrl  = " + sUrl + "\n");
-        s.append("    static sUsr = " + sUsr + "\n");
-        s.append("    static sPwd  = " + sPwd + "\n");
-        s.append("    oConexion = " + oConexion + "\n");
-        return s.toString();
+        return "AccesoDatos[recurso=" + RECURSO_JNDI + ", conectado=" + (oConexion != null) + "]";
     }
-    
+
     /**
      * Si la cadena contiene comillas en la base de datos, convierte a código.
      * @return String cadena sin las comillas internas.
      */
-	private String doubleQuote(String psCadena){
-		if(psCadena == null){
-			psCadena = "";
-		}
-		String CadenaEntrada="";
-		if(psCadena.equals("")){
-			return psCadena;
-		} else if(psCadena.equals("\"")){
-			return "&quot;";
-		} else {
-			int indice = -2;
-			CadenaEntrada=psCadena;
-			while((indice = CadenaEntrada.indexOf("\"",indice+2))!=-1)
-				CadenaEntrada=CadenaEntrada.substring(0,CadenaEntrada.indexOf("\"",indice))+"&quot;"+CadenaEntrada.substring(CadenaEntrada.indexOf("\"",indice)+1);
-		}
-		return CadenaEntrada;
-	}
+    static String doubleQuote(String psCadena) {
+        if (psCadena == null) {
+            return "";
+        }
+        return psCadena.replace("\"", "&quot;");
+    }
 }
