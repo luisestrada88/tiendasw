@@ -1,14 +1,14 @@
 <?xml version='1.0' encoding='UTF-8' ?> 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
-      xmlns:ui="http://java.sun.com/jsf/facelets"
-      xmlns:h="http://java.sun.com/jsf/html"
-      xmlns:c="http://java.sun.com/jsp/jstl/core"
-      xmlns:f="http://java.sun.com/jsf/core">
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:h="jakarta.faces.html"
+      xmlns:c="jakarta.tags.core"
+      xmlns:f="jakarta.faces.core">
     <ui:composition template="/WEB-INF/facelets/templates/plantilla.xhtml">
         <ui:define name="cuerpo">
             <div id="left">
-                <p><h:graphicImage url="images/img51.jpg" class="img_l" /><h:outputText value="Cat&aacute;logo" class=" span_cont"/><br /></p>
+                <p><h:graphicImage url="/images/img51.jpg" class="img_l" /><h:outputText value="Cat&aacute;logo" class=" span_cont"/><br /></p>
                 <p><h:outputText value="S&oacute;lo los clientes registrados pueden comprar."/></p>
                 <p><h:outputText value="&nbsp;"/></p>
                 <p><h:outputText value="&nbsp;"/></p>
@@ -18,7 +18,7 @@
                     <h:dataTable value="#{oConsArticulos.lista}" var="oArt" border="1" width="650px" styleClass="tablaCreada">
                         <h:column>
                             <h:panelGrid columns="1" width="650px" columnClasses="articulo">
-                                <h:graphicImage class="imgImagen" url="imagenes/#{oArt.imagen}.jpg"/>
+                                <h:graphicImage class="imgImagen" url="/imagenes/#{oArt.imagen}.jpg"/>
                             </h:panelGrid>
                             <h:panelGrid columns="2" width="650px">
                                 <h:outputText class="txtClave" value="#{oArt.clave}"/>
