@@ -30,7 +30,7 @@
   </dependencies>
 
   <build>
-    <finalName>tiendasw</finalName>
+    <finalName>proyectoUII</finalName>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
