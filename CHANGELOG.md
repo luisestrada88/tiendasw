@@ -20,7 +20,7 @@ Migración de JSF 2.1 / Java 6 / Tomcat 7 a Jakarta EE 11 / `--release 17` / Gla
 ### Cambiado
 
 - **Construcción:** Maven en lugar de Ant de NetBeans, con la estructura estándar y `maven.compiler.release=17`.
-- **Paquetes:** `javax.faces`, `javax.servlet` y los de inyección pasan a `jakarta.*` (12 importaciones en 9 clases).
+- **Paquetes:** `javax.faces`, `javax.servlet` y los de inyección pasan a `jakarta.*` (30 líneas de importación, 12 distintas, en 8 clases).
 - **Managed beans → CDI:** `oConsArticulos`, `oEdicion`, `oLogin` y `oIdentificado` usan `@Named` con los ámbitos de CDI; conservan sus nombres de EL.
 - **Login:** `LoginJB` inyecta `Identificado` en lugar de crearlo con `new` y guardarlo en la sesión, porque con CDI ese atributo ya no es el que leen las vistas.
 - **Catálogo:** `ConsultaArticulos` pasa de `@RequestScoped` a `@ViewScoped` para conservar el filtro y la página.

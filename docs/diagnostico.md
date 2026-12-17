@@ -12,7 +12,7 @@ No puede ejecutarse en Java 17 ni en un servidor Jakarta EE actual sin cambios: 
 
 El destino es **GlassFish 8.0.5** (Jakarta EE 11, Jakarta Faces 4.1) compilando con `--release 17`. GlassFish 8 exige JDK 21 para ejecutarse; el código compilado con release 17 sigue siendo válido para un servidor con Java 17, por ejemplo GlassFish 7.1.
 
-También se encontraron **12 defectos heredados**, uno de ellos de seguridad (inyección SQL). La migración corrige los que impiden funcionar en la nueva plataforma, los de seguridad y los que guardan datos incorrectos; los demás quedan documentados sin cambiar el comportamiento.
+También se encontraron **12 defectos heredados**, dos de ellos de seguridad (inyección SQL y credenciales en el código). La migración corrige los que impiden funcionar en la nueva plataforma, los de seguridad y los que guardan datos incorrectos; los demás quedan documentados sin cambiar el comportamiento.
 
 ## 2. Método
 
@@ -55,7 +55,7 @@ También se encontraron **12 defectos heredados**, uno de ellos de seguridad (in
 | `javax.faces.webapp.FacesServlet` | `web.xml` | `jakarta.faces.webapp.FacesServlet` |
 | Parámetro `javax.faces.PROJECT_STAGE` | `web.xml` | `jakarta.faces.PROJECT_STAGE` |
 
-Son 12 importaciones en 9 clases. Por el tamaño, se migran a mano; Eclipse Transformer sirve para comprobar que no quede ninguna referencia.
+Son 30 líneas de importación (12 distintas) en 8 clases. Por el tamaño, se migran a mano y se comprueba con una búsqueda que no quede ninguna referencia; no hace falta Eclipse Transformer.
 
 ## 6. Managed beans
 
@@ -93,7 +93,7 @@ Además hace falta `WEB-INF/beans.xml` y `faces-config.xml` versión 4.1 para ac
 
 ## 9. Defectos heredados encontrados
 
-Todos se comprobaron en la línea base, salvo D7 y D10, que salen de la lectura del código.
+D1, D2, D3, D5, D6 y D9 se comprobaron al ejecutar la línea base; los demás salen de revisar el código y los archivos del proyecto.
 
 | # | Defecto | Efecto observado | Decisión |
 |---|---|---|---|
